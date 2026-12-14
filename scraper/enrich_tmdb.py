@@ -1,22 +1,22 @@
 #!/usr/bin/env python3
 """
-Fill in the LANGUAGE of films in films.json, using the film's original
-language on TMDB (The Movie Database), looked up by its IMDb ID.
+Fill in the LANGUAGE of films in films.json using the film's original language
+on TMDB (The Movie Database).
 
-Only the language is filled in. Director and music director are NOT touched -
-you add those by hand in films.json.
+How a film is looked up
+  1. By its IMDb ID (exact), if films.json has one.
+  2. Otherwise by title + year on TMDB. A title match is only accepted when it is
+     unambiguous, so a wrong film is never used.
 
-Rules
-  * Only a blank language ("") is filled. A language you typed is never changed.
-  * If TMDB does not know the film, the language stays blank.
-  * Films that get a language are listed in new_films.txt (which becomes a
-    GitHub Issue) so you can double-check them.
+Only the language is filled in. Director / music director are never touched, and a
+language you typed by hand is never changed. Anything that cannot be resolved stays
+blank, and the log says why.
 
-Needs a free TMDB key in the TMDB_API_KEY secret. Without it the script does
-nothing.
+Needs a free TMDB key in the TMDB_API_KEY secret.
 """
 import json
 import os
+import re
 import sys
 from datetime import datetime, timezone
 
@@ -33,6 +33,11 @@ LANGUAGES = {
     "pa": "Punjabi", "gu": "Gujarati", "en": "English", "ur": "Urdu",
     "as": "Assamese", "ne": "Nepali", "ko": "Korean", "ja": "Japanese",
 }
+INDIAN = {"ml", "te", "ta", "hi", "kn", "or", "bn", "mr", "pa", "gu", "as", "ur"}
+
+
+def norm(text):
+    return re.sub(r"[^a-z0-9]+", "", str(text).lower())
 
 
 def make_session(key):
@@ -45,47 +50,78 @@ def make_session(key):
     return session
 
 
-def lookup_language(session, imdb_id):
-    """Original language name for an IMDb title ID, or None if unknown."""
-    resp = session.get(f"{API}/find/{imdb_id}",
-                       params={"external_source": "imdb_id"}, timeout=30)
+def tmdb_get(session, path, **params):
+    resp = session.get(f"{API}{path}", params=params, timeout=30)
     if resp.status_code == 401:
         sys.exit("TMDB rejected the key (401). Check the TMDB_API_KEY secret.")
     resp.raise_for_status()
-    movies = resp.json().get("movie_results") or []
-    if not movies:
-        return None
-    return LANGUAGES.get(movies[0].get("original_language") or "") or None
+    return resp.json()
 
 
-def enrich(films, fetch):
-    """Fill blank languages in place. `fetch(imdb_id)` returns a name or None."""
+def by_imdb_id(session, imdb_id):
+    movies = tmdb_get(session, f"/find/{imdb_id}", external_source="imdb_id").get("movie_results") or []
+    return movies[0].get("original_language") if movies else None
+
+
+def by_title(session, title, year):
+    """Original-language code for a film found by title + year, or None if unsure."""
+    wanted = norm(title)
+    for yr in (year, year - 1, year + 1):
+        results = tmdb_get(session, "/search/movie", query=title, year=yr).get("results") or []
+        same = [r for r in results
+                if wanted in (norm(r.get("title", "")), norm(r.get("original_title", "")))]
+        if not same:
+            continue
+        indian = [r for r in same if r.get("original_language") in INDIAN]
+        pool = indian or same
+        codes = {r.get("original_language") for r in pool}
+        if len(codes) == 1:
+            return codes.pop()
+    return None
+
+
+def resolve(session, film):
+    """(language name or None, short note on how it was found / why not)."""
+    code, how = None, ""
+    if film.get("imdb_id"):
+        code, how = by_imdb_id(session, film["imdb_id"]), "IMDb ID"
+        if not code:
+            how = "IMDb ID not on TMDB"
+    if not code:
+        code = by_title(session, film["title"], int(film["year"]))
+        how = "title + year" if code else (how + "; " if how else "") + "no clear match by title + year"
+    name = LANGUAGES.get(code or "")
+    if code and not name:
+        return None, f"language code '{code}' is not in my list"
+    return name, how
+
+
+def enrich(films, resolver):
+    """Fill blank languages in place. resolver(film) -> (name or None, note)."""
     report, calls = [], 0
     for film in films:
-        if film.get("lang") or not film.get("imdb_id"):
+        if film.get("lang"):
             continue
         if calls >= MAX_PER_RUN:
             break
         calls += 1
-        language = fetch(film["imdb_id"])
-        if language:
-            film["lang"] = language
-        report.append((film, language))
+        name, note = resolver(film)
+        if name:
+            film["lang"] = name
+        report.append((film, name, note))
     return report
 
 
 def write_report(report):
-    done = [(f, lang) for f, lang in report if lang]
+    done = [(f, n, why) for f, n, why in report if n]
     if not done:
         return
     lines = []
     if os.path.exists(NOTE_FILE):
         with open(NOTE_FILE, encoding="utf-8") as fh:
             lines = fh.read().rstrip("\n").split("\n") + [""]
-    lines.append("Language filled in automatically (original language on TMDB):")
-    lines.append("")
-    for film, lang in done:
-        lines.append(f"- {film['title']} ({film['year']}) - {lang}")
+    lines += ["Language filled in automatically (original language on TMDB):", ""]
+    lines += [f"- {f['title']} ({f['year']}) - {n}" for f, n, _ in done]
     with open(NOTE_FILE, "w", encoding="utf-8") as fh:
         fh.write("\n".join(lines) + "\n")
 
@@ -93,20 +129,22 @@ def write_report(report):
 def main():
     key = os.environ.get("TMDB_API_KEY", "").strip()
     if not key:
-        print("TMDB_API_KEY is not set - skipping the language lookup.")
+        print("::warning::TMDB_API_KEY is not set, so no languages were filled in. "
+              "Add it under Settings > Secrets and variables > Actions.")
         return
     with open(FILMS_FILE, encoding="utf-8") as fh:
         data = json.load(fh)
     session = make_session(key)
-    report = enrich(data["films"], lambda imdb_id: lookup_language(session, imdb_id))
+    report = enrich(data["films"], lambda film: resolve(session, film))
 
-    filled = [(f["title"], lang) for f, lang in report if lang]
-    unknown = [f["title"] for f, lang in report if not lang]
-    print(f"Checked {len(report)} film(s) without a language; filled {len(filled)}.")
-    for title, lang in filled:
-        print(f"  + {title}: {lang}")
-    if unknown:
-        print("Language not available (left blank): " + ", ".join(unknown))
+    blank_before = len(report)
+    filled = [(f, n, why) for f, n, why in report if n]
+    print(f"{blank_before} film(s) had no language; filled {len(filled)}.")
+    for f, n, why in filled:
+        print(f"  + {f['title']} ({f['year']}): {n}   [{why}]")
+    for f, n, why in report:
+        if not n:
+            print(f"  - {f['title']} ({f['year']}): left blank - {why}")
     if not filled:
         return
 

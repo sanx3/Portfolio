@@ -47,6 +47,23 @@ def pick(row, *keys):
     return None
 
 
+TITLE_ID = re.compile(r"tt\d{6,}")
+
+
+def find_title_id(row):
+    """IMDb title ID (tt1234567) of a filmography row, whatever field it is stored in."""
+    for key in ("titleId", "tconst", "title_id", "imdbTitleId", "titleImdbId"):
+        value = row.get(key)
+        if isinstance(value, str) and TITLE_ID.fullmatch(value):
+            return value
+    for value in row.values():                      # e.g. a url like .../title/tt1234567/
+        if isinstance(value, str):
+            match = TITLE_ID.search(value)
+            if match:
+                return match.group(0)
+    return None
+
+
 def fetch_rows(token):
     payload = {
         "mode": "byIds",
@@ -87,7 +104,7 @@ def parse_credits(rows):
         except (TypeError, ValueError):
             skipped_year += 1
             continue
-        title_id = pick(row, "titleId", "tconst")
+        title_id = find_title_id(row)
         key = title_id or f"{norm(title)}-{year}"
         credits[key] = {"imdb_id": title_id, "title": str(title).strip(), "year": year}
     return list(credits.values()), skipped_type, skipped_year
