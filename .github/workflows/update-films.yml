@@ -33,6 +33,11 @@ jobs:
           APIFY_TOKEN: ${{ secrets.APIFY_TOKEN }}
         run: python scraper/fetch_imdb.py
 
+      - name: Fill in the language (TMDB)
+        env:
+          TMDB_API_KEY: ${{ secrets.TMDB_API_KEY }}
+        run: python scraper/enrich_tmdb.py
+
       - name: Commit films.json if it changed
         run: |
           if git diff --quiet -- films.json; then
@@ -51,5 +56,5 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh issue create \
-            --title "New film(s) found on IMDb - add director & music director" \
+            --title "IMDb sync: new film(s) added to your portfolio" \
             --body-file new_films.txt
