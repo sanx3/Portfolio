@@ -11,10 +11,11 @@ every day  ->  GitHub Action  ->  Apify IMDb scraper  ->  films.json  ->  websit
 * `index.html` reads `films.json` every time the page opens.
 * The GitHub Action (`.github/workflows/update-films.yml`) runs daily, asks an
   Apify IMDb scraper for your filmography (`nm15360041`) and updates `films.json`.
-* Films already in `films.json` keep their language / director / music director.
-* A **new** film is added automatically with those three fields blank, and a
-  GitHub **Issue** is opened listing it, so you remember to fill them in
-  (IMDb does not provide them).
+* Films already in `films.json` keep what you typed.
+* A **new** film is added automatically. A second step checks its **original
+  language** on **TMDB** (free movie database) and fills that in. If TMDB does
+  not know it, the language shows "—" until you add it in `films.json`.
+* A GitHub **Issue** is opened listing the new films.
 * Nothing is ever deleted. If the scraper returns something strange the run
   fails (GitHub emails you) and `films.json` is left untouched.
 
@@ -28,9 +29,16 @@ every day  ->  GitHub Action  ->  Apify IMDb scraper  ->  films.json  ->  websit
 1. Your repository → **Settings → Secrets and variables → Actions**.
 2. **New repository secret** → Name: `APIFY_TOKEN` → Value: the token → **Add secret**.
 
+### 2b. TMDB key (only used to find each new film's language)
+1. Create a free account at https://www.themoviedb.org
+2. Open **Settings → API** and request an API key (choose "Developer", personal use).
+3. In GitHub add another secret: Name `TMDB_API_KEY`, Value = your **API Key**.
+   (If you skip this, the sync still works – details are just left blank.)
+
 ### 3. Upload the files
 Upload everything in this folder to the repository root, keeping the folders:
-`index.html`, `films.json`, `scraper/fetch_imdb.py`, `.github/workflows/update-films.yml`.
+`index.html`, `films.json`, `scraper/fetch_imdb.py`, `scraper/enrich_tmdb.py`,
+`.github/workflows/update-films.yml`.
 (The `.github` folder is hidden on some computers – make sure it is included.)
 
 ### 4. Run it once by hand
@@ -55,8 +63,8 @@ includes a monthly usage credit – check their pricing page for the current amo
   Actions tab.
 
 ## Editing details by hand
-Open `films.json`, find the film and edit:
+Open `films.json`, find the film and edit (the site shows year, title and language):
 
 ```json
-{ "year": 2026, "title": "New Movie", "lang": "Malayalam", "dir": "Director", "music": "Music Director" }
+{ "year": 2026, "title": "New Movie", "lang": "Malayalam" }
 ```

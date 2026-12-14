@@ -576,7 +576,7 @@
   </div>
   <div class="reveal">
     <table class="ft">
-      <thead><tr><th>Year</th><th>Title</th><th>Language</th><th>Director</th><th>Music Director</th></tr></thead>
+      <thead><tr><th>Year</th><th>Title</th><th>Language</th></tr></thead>
       <tbody id="rows"></tbody>
     </table>
     <button class="smb" id="smb" onclick="toggleAll()">Show All Films ↓</button>
@@ -693,8 +693,6 @@
         <td class="yr">${esc(f.year)}</td>
         <td class="tt">${esc(f.title)}</td>
         <td style="font-size:0.78rem;color:var(--muted)">${esc(f.lang||'—')}</td>
-        <td style="font-size:0.82rem;color:var(--body)">${esc(f.dir||'—')}</td>
-        <td style="font-size:0.82rem;color:var(--body)">${esc(f.music||'—')}</td>
       </tr>`).join('');
     const btn=document.getElementById('smb');
     if(filtered.length<=8){btn.style.display='none';}
