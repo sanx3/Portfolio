@@ -138,13 +138,14 @@ def merge(existing, credits):
 
 def write_new_films_note(new):
     lines = ["IMDb has new credits for Sanjith Punnose. They are already on the "
-             "website, but language, director and music director are blank:", ""]
+             "website. The language is filled in automatically where possible; "
+             "if it shows a dash, add it by hand:", ""]
     for film in new:
         url = (f" - https://www.imdb.com/title/{film['imdb_id']}/"
                if film.get("imdb_id") else "")
         lines.append(f"- {film['title']} ({film['year']}){url}")
-    lines += ["", "To complete them, open films.json in the repository, find the "
-              "film and fill in `lang`, `dir` and `music`, then commit."]
+    lines += ["", "To add or correct a language, open films.json in the repository, "
+              "find the film and edit `lang`, then commit."]
     with open(NEW_FILMS_FILE, "w", encoding="utf-8") as fh:
         fh.write("\n".join(lines) + "\n")
 
