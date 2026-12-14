@@ -1,302 +1,448 @@
 {
   "name": "Sanjith Punnose",
   "imdb_id": "nm15360041",
-  "last_updated": "2025-01-01T00:00:00+00:00",
-  "total_films": 42,
+  "last_updated": "2026-12-14T05:42:52+00:00",
+  "total_films": 55,
   "films": [
+    {
+      "year": 2026,
+      "title": "Nadhi",
+      "lang": "",
+      "dir": "—",
+      "music": "—",
+      "imdb_id": "tt38937705"
+    },
+    {
+      "year": 2026,
+      "title": "Bala 369 : Atajani Kaanche",
+      "lang": "",
+      "dir": "—",
+      "music": "—",
+      "imdb_id": "tt50986746"
+    },
+    {
+      "year": 2026,
+      "title": "Prempaatta",
+      "lang": "",
+      "dir": "—",
+      "music": "—",
+      "imdb_id": "tt38492881"
+    },
+    {
+      "year": 2026,
+      "title": "Dark Chocolate",
+      "lang": "",
+      "dir": "—",
+      "music": "—",
+      "imdb_id": "tt35279341"
+    },
+    {
+      "year": 2026,
+      "title": "Crazy Kalyanam",
+      "lang": "",
+      "dir": "—",
+      "music": "—",
+      "imdb_id": "tt39309264"
+    },
+    {
+      "year": 2026,
+      "title": "Aaram",
+      "lang": "",
+      "dir": "—",
+      "music": "—",
+      "imdb_id": "tt39460608"
+    },
+    {
+      "year": 2026,
+      "title": "Ottam Thullal",
+      "lang": "",
+      "dir": "—",
+      "music": "—",
+      "imdb_id": "tt36821438"
+    },
+    {
+      "year": 2026,
+      "title": "Picture",
+      "lang": "",
+      "dir": "—",
+      "music": "—",
+      "imdb_id": "tt41559843"
+    },
+    {
+      "year": 2026,
+      "title": "Uyir",
+      "lang": "",
+      "dir": "—",
+      "music": "—",
+      "imdb_id": "tt37079110"
+    },
+    {
+      "year": 2026,
+      "title": "Maa Inti Bangaram",
+      "lang": "",
+      "dir": "—",
+      "music": "—",
+      "imdb_id": "tt32237111"
+    },
+    {
+      "year": 2026,
+      "title": "Krishnashtami: the book of dry leaves",
+      "lang": "",
+      "dir": "—",
+      "music": "—",
+      "imdb_id": "tt36177959"
+    },
+    {
+      "year": 2025,
+      "title": "Life of a Phallus",
+      "lang": "",
+      "dir": "—",
+      "music": "—",
+      "imdb_id": "tt39162635"
+    },
+    {
+      "year": 2025,
+      "title": "The Secret of Women",
+      "lang": "",
+      "dir": "—",
+      "music": "—",
+      "imdb_id": "tt35614681"
+    },
     {
       "year": 2025,
       "title": "Bha. Bha. Ba.",
       "lang": "Malayalam",
       "dir": "Dhananjay Shankar",
-      "music": "Gopi Sundar"
+      "music": "Gopi Sundar",
+      "imdb_id": "tt28551273"
     },
     {
       "year": 2025,
       "title": "Nidhiyum Bhoothavum",
       "lang": "Malayalam",
       "dir": "Sajan Joseph",
-      "music": "Jaison J Nair"
+      "music": "Jaison J Nair",
+      "imdb_id": "tt38721171"
     },
     {
       "year": 2025,
       "title": "Innocent",
       "lang": "Malayalam",
       "dir": "Satheesh Thanvi",
-      "music": "Jay Stellar"
+      "music": "Jay Stellar",
+      "imdb_id": "tt34614859"
     },
     {
       "year": 2025,
       "title": "AWM Agney Weds Minal",
       "lang": "Malayalam",
       "dir": "Rishav Agarwal",
-      "music": "—"
+      "music": "—",
+      "imdb_id": "tt38037194"
     },
     {
       "year": 2025,
       "title": "Rajakanyaka",
       "lang": "Malayalam",
       "dir": "Victor Adam",
-      "music": "Arun Venpala"
+      "music": "Arun Venpala",
+      "imdb_id": "tt37838143"
     },
     {
       "year": 2025,
       "title": "Raveendra Nee Evide?",
       "lang": "Malayalam",
       "dir": "Manoj Palodan",
-      "music": "Prakash Ulliyeri"
+      "music": "Prakash Ulliyeri",
+      "imdb_id": "tt29633769"
     },
     {
       "year": 2025,
       "title": "KothaPallilo Okappudu",
       "lang": "Telugu",
       "dir": "Praveena Paruchuri",
-      "music": "Mani Sharma / Varun Unni"
+      "music": "Mani Sharma / Varun Unni",
+      "imdb_id": "tt37501723"
     },
     {
       "year": 2025,
       "title": "J.S.K - Janaki V v/s State of Kerala",
       "lang": "Malayalam",
       "dir": "Pravin Narayanan",
-      "music": "—"
+      "music": "—",
+      "imdb_id": "tt23458804"
     },
     {
       "year": 2025,
       "title": "23",
       "lang": "Malayalam",
       "dir": "—",
-      "music": "—"
+      "music": "—",
+      "imdb_id": "tt35851471"
     },
     {
       "year": 2025,
       "title": "Subham",
       "lang": "Telugu",
       "dir": "Praveen Kandregula",
-      "music": "Shor Police"
+      "music": "Shor Police",
+      "imdb_id": "tt34376523"
     },
     {
       "year": 2025,
       "title": "Brahma Anandam",
       "lang": "Telugu",
       "dir": "RVS Nikhil",
-      "music": "Sandilya Pisapati"
+      "music": "Sandilya Pisapati",
+      "imdb_id": "tt32324361"
     },
     {
       "year": 2025,
       "title": "ID: The Fake",
       "lang": "Malayalam",
       "dir": "Arun Sivavilasam",
-      "music": "Nihal Sadiq"
+      "music": "Nihal Sadiq",
+      "imdb_id": "tt21990258"
     },
     {
       "year": 2024,
       "title": "Kundannoorile Kulsitha Lahala",
       "lang": "Malayalam",
       "dir": "Akshay Ashok PK",
-      "music": "Melvin Michael"
+      "music": "Melvin Michael",
+      "imdb_id": "tt30145740"
     },
     {
       "year": 2024,
       "title": "Thekku Vadakku",
       "lang": "Malayalam",
       "dir": "Prem Sankar",
-      "music": "Sam C.S."
+      "music": "Sam C.S.",
+      "imdb_id": "tt32827834"
     },
     {
       "year": 2024,
       "title": "Bad Boyz",
       "lang": "Malayalam",
       "dir": "Omar",
-      "music": "William Francis"
+      "music": "William Francis",
+      "imdb_id": "tt32440202"
     },
     {
       "year": 2024,
       "title": "35-Chinna Katha Kaadu",
       "lang": "Telugu",
       "dir": "Nanda Kishore",
-      "music": "—"
+      "music": "—",
+      "imdb_id": "tt32750432"
     },
     {
       "year": 2024,
       "title": "Virunnu",
       "lang": "Malayalam",
       "dir": "Kannan Thamarakkulam",
-      "music": "Ratheesh Vega"
+      "music": "Ratheesh Vega",
+      "imdb_id": "tt15502790"
     },
     {
       "year": 2024,
       "title": "Thaanara",
       "lang": "Malayalam",
       "dir": "Haridas",
-      "music": "Gopi Sundar"
+      "music": "Gopi Sundar",
+      "imdb_id": "tt27411215"
     },
     {
       "year": 2024,
       "title": "Secret",
       "lang": "Malayalam",
       "dir": "S.N. Swamy",
-      "music": "Jakes Bejoy"
+      "music": "Jakes Bejoy",
+      "imdb_id": "tt27494298"
     },
     {
       "year": 2024,
       "title": "Kattis Gang",
       "lang": "Malayalam",
       "dir": "Aneel Dev",
-      "music": "—"
+      "music": "—",
+      "imdb_id": "tt27579852"
     },
     {
       "year": 2024,
       "title": "Pavi Caretaker",
       "lang": "Malayalam",
       "dir": "Vineeth Kumar",
-      "music": "Midhun Mukundan"
+      "music": "Midhun Mukundan",
+      "imdb_id": "tt27369385"
     },
     {
       "year": 2024,
       "title": "Qalb",
       "lang": "Malayalam",
       "dir": "Sajid Yahiya",
-      "music": "Prakash Alex"
+      "music": "Prakash Alex",
+      "imdb_id": "tt11281192"
     },
     {
       "year": 2024,
       "title": "Double Engine",
       "lang": "Telugu",
       "dir": "Rohit Penumatsa",
-      "music": "Vivek Sagar"
+      "music": "Vivek Sagar",
+      "imdb_id": "tt30138535"
     },
     {
       "year": 2023,
       "title": "Bandra",
       "lang": "Malayalam",
       "dir": "Arun Gopy",
-      "music": "Sam C.S."
+      "music": "Sam C.S.",
+      "imdb_id": "tt21990434"
     },
     {
       "year": 2023,
       "title": "Rahel Makan Kora",
       "lang": "Malayalam",
       "dir": "Ubaini E.",
-      "music": "—"
+      "music": "—",
+      "imdb_id": "tt28791989"
     },
     {
       "year": 2023,
       "title": "Mindgame",
       "lang": "Hindi",
       "dir": "—",
-      "music": "—"
+      "music": "—",
+      "imdb_id": "tt10140990"
     },
     {
       "year": 2023,
       "title": "Patnagarh",
       "lang": "Odia",
       "dir": "—",
-      "music": "—"
+      "music": "—",
+      "imdb_id": "tt8737752"
     },
     {
       "year": 2023,
       "title": "Oruvattam Koodi",
       "lang": "Malayalam",
       "dir": "—",
-      "music": "—"
+      "music": "—",
+      "imdb_id": "tt29117891"
     },
     {
       "year": 2023,
       "title": "Olam",
       "lang": "Malayalam",
       "dir": "V.S. Abhilash",
-      "music": "Arun Thomas"
+      "music": "Arun Thomas",
+      "imdb_id": "tt15302644"
     },
     {
       "year": 2023,
       "title": "Article 21",
       "lang": "Malayalam",
       "dir": "Lenin Balakrishnan",
-      "music": "—"
+      "music": "—",
+      "imdb_id": "tt12700092"
     },
     {
       "year": 2023,
       "title": "Voice of Sathyanathan",
       "lang": "Malayalam",
       "dir": "Rafi",
-      "music": "Ankit Menon"
+      "music": "Ankit Menon",
+      "imdb_id": "tt15477202"
     },
     {
       "year": 2023,
       "title": "Kolla",
       "lang": "Malayalam",
       "dir": "Suraj Varma",
-      "music": "Shaan Rahman"
+      "music": "Shaan Rahman",
+      "imdb_id": "tt21353352"
     },
     {
       "year": 2023,
       "title": "Live",
       "lang": "Malayalam",
       "dir": "Jithu Madhavan",
-      "music": "Sushin Shyam"
+      "music": "Sushin Shyam",
+      "imdb_id": "tt23903828"
     },
     {
       "year": 2023,
       "title": "8 A.M. Metro",
       "lang": "Telugu",
       "dir": "Raj R",
-      "music": "Sandeep Chowta"
+      "music": "Sandeep Chowta",
+      "imdb_id": "tt27511275"
     },
     {
       "year": 2023,
       "title": "Jackson Bazaar Youth",
       "lang": "Malayalam",
       "dir": "Shamal Sulaiman",
-      "music": "Govind Vasantha"
+      "music": "Govind Vasantha",
+      "imdb_id": "tt17345904"
     },
     {
       "year": 2023,
       "title": "Pakalum Paathiravum",
       "lang": "Malayalam",
       "dir": "Ajai Vasudev",
-      "music": "Stephen Devassy"
+      "music": "Stephen Devassy",
+      "imdb_id": "tt15548354"
     },
     {
       "year": 2023,
       "title": "Oh My Darling",
       "lang": "Malayalam",
       "dir": "Alfred D Samuel",
-      "music": "Shaan Rahman"
+      "music": "Shaan Rahman",
+      "imdb_id": "tt21908428"
     },
     {
       "year": 2023,
       "title": "Enkilum Chandrike",
       "lang": "Malayalam",
       "dir": "Adithyan Chandrashekar",
-      "music": "Ifthi"
+      "music": "Ifthi",
+      "imdb_id": "tt23635684"
     },
     {
       "year": 2023,
       "title": "Vedikkettu",
       "lang": "Malayalam",
       "dir": "Vishnu Unnikrishnan & Bibin George",
-      "music": "Shyam Prasad / Shibu Pularkazhcha"
+      "music": "Shyam Prasad / Shibu Pularkazhcha",
+      "imdb_id": "tt19894538"
     },
     {
       "year": 2022,
       "title": "Aanandam Paramanandam",
       "lang": "Malayalam",
       "dir": "Shafi",
-      "music": "Shaan Rahman"
+      "music": "Shaan Rahman",
+      "imdb_id": "tt21946198"
     },
     {
       "year": 2009,
       "title": "Paleri Manikyam",
       "lang": "Malayalam",
       "dir": "Ranjith",
-      "music": "Bijibal"
+      "music": "Bijibal",
+      "imdb_id": "tt1573478"
     },
     {
       "year": 2001,
       "title": "Ravanaprabhu",
       "lang": "Malayalam",
       "dir": "Rajasenan",
-      "music": "Raveendran"
+      "music": "Raveendran",
+      "imdb_id": "tt0298514"
     }
   ]
 }
