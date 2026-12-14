@@ -1,153 +1,203 @@
+#!/usr/bin/env python3
 """
-IMDb scraper for Sanjith Punnose (nm15360041)
-Fetches film credits and saves to films.json
+Sync the filmography on IMDb (nm15360041) into films.json.
+
+How it works
+  1. Asks an Apify "IMDb People Scraper" actor for the filmography of NAME_ID.
+     (IMDb blocks plain scripts, so a scraping service does the fetching.)
+  2. Matches every IMDb credit against films.json.
+  3. Films already in films.json keep their hand-entered details
+     (language, director, music director).
+  4. Films that are not in films.json yet are ADDED with blank details and
+     listed in new_films.txt, so you know what to fill in.
+
+Safety: nothing is ever deleted, and if the response looks wrong the script
+stops without touching films.json.
 """
+import json
+import os
+import re
+import sys
+from datetime import datetime, timezone
 
 import requests
-import json
-import re
-import os
-from datetime import datetime
 
-IMDB_ID = "nm15360041"
-OUTPUT_FILE = "films.json"
+NAME_ID = "nm15360041"
+ACTOR = "crawlyth-forge~imdb-people-scraper"
+RUN_URL = f"https://api.apify.com/v2/acts/{ACTOR}/run-sync-get-dataset-items"
+FILMS_FILE = "films.json"
+NEW_FILMS_FILE = "new_films.txt"
 
-HEADERS = {
-    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
-    "Accept-Language": "en-US,en;q=0.9",
-    "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+# Credits of these IMDb title types are not feature films, so they are left out.
+SKIP_TYPES = {
+    "tvepisode", "tvseries", "tvminiseries", "tvspecial", "tvshort",
+    "short", "videogame", "musicvideo", "podcastseries", "podcastepisode",
 }
 
-def fetch_imdb_credits():
-    url = f"https://www.imdb.com/name/{IMDB_ID}/"
-    print(f"Fetching IMDb page: {url}")
 
-    try:
-        response = requests.get(url, headers=HEADERS, timeout=15)
-        response.raise_for_status()
-        html = response.text
-
-        # Extract JSON-LD structured data embedded in IMDb pages
-        json_ld_match = re.search(r'<script type="application/ld\+json">(.*?)</script>', html, re.DOTALL)
-        if json_ld_match:
-            data = json.loads(json_ld_match.group(1))
-            print("Found JSON-LD data")
-
-        # Extract __NEXT_DATA__ which contains full filmography
-        next_data_match = re.search(r'<script id="__NEXT_DATA__" type="application/json">(.*?)</script>', html, re.DOTALL)
-        if next_data_match:
-            next_data = json.loads(next_data_match.group(1))
-            print("Found __NEXT_DATA__")
-            credits = parse_next_data(next_data)
-            if credits:
-                return credits
-
-    except Exception as e:
-        print(f"Error fetching IMDb: {e}")
-
-    # Fallback: return existing films.json if fetch fails
-    if os.path.exists(OUTPUT_FILE):
-        print("Using existing films.json as fallback")
-        with open(OUTPUT_FILE) as f:
-            return json.load(f).get("films", [])
-
-    return []
+def norm(text):
+    return re.sub(r"[^a-z0-9]+", "", str(text).lower())
 
 
-def parse_next_data(data):
-    films = []
-    try:
-        props = data.get("props", {}).get("pageProps", {})
-        
-        # Navigate the IMDb data structure for credits
-        main_column = props.get("mainColumnData", {})
-        credits_section = main_column.get("filmCredits", {}).get("edges", [])
-
-        for edge in credits_section:
-            node = edge.get("node", {})
-            title_info = node.get("title", {})
-
-            title = title_info.get("titleText", {}).get("text", "")
-            year_data = title_info.get("releaseYear", {})
-            year = year_data.get("year", "") if year_data else ""
-            title_id = title_info.get("id", "")
-            category = node.get("category", {}).get("text", "")
-
-            if title:
-                films.append({
-                    "year": year,
-                    "title": title,
-                    "role": category,
-                    "imdb_id": title_id,
-                    "lang": "",
-                    "dir": "",
-                    "music": ""
-                })
-
-        print(f"Parsed {len(films)} films from __NEXT_DATA__")
-    except Exception as e:
-        print(f"Error parsing next data: {e}")
-
-    return films
+def pick(row, *keys):
+    for key in keys:
+        value = row.get(key)
+        if value not in (None, "", []):
+            return value
+    return None
 
 
-def merge_with_existing(new_films, existing_films):
-    """Merge new IMDb data with existing enriched data (dir, music, lang)"""
-    existing_map = {f["title"].lower(): f for f in existing_films}
-    merged = []
+def fetch_rows(token):
+    payload = {
+        "mode": "byIds",
+        "nameIds": [NAME_ID],
+        "sections": ["filmography"],
+        "maxItems": 500,
+        "maxItemsPerPerson": 500,
+    }
+    resp = requests.post(
+        RUN_URL,
+        headers={"Authorization": f"Bearer {token}"},
+        json=payload,
+        timeout=330,
+    )
+    if resp.status_code >= 400:
+        sys.exit(f"Apify returned HTTP {resp.status_code}: {resp.text[:300]}")
+    data = resp.json()
+    if not isinstance(data, list):
+        sys.exit(f"Unexpected response from Apify: {str(data)[:300]}")
+    return data
 
-    for film in new_films:
-        key = film["title"].lower()
-        if key in existing_map:
-            existing = existing_map[key]
-            # Keep enriched fields from existing data
-            film["lang"] = existing.get("lang", film.get("lang", ""))
-            film["dir"] = existing.get("dir", "")
-            film["music"] = existing.get("music", "")
-        merged.append(film)
 
-    # Keep any existing films not in new list
-    new_titles = {f["title"].lower() for f in new_films}
-    for ef in existing_films:
-        if ef["title"].lower() not in new_titles:
-            merged.append(ef)
+def parse_credits(rows):
+    """Turn Apify filmography rows into a de-duplicated list of feature credits."""
+    credits = {}
+    skipped_type = skipped_year = 0
+    for row in rows:
+        if str(row.get("recordType", "")).lower() != "filmography":
+            continue
+        title = pick(row, "title", "titleText")
+        if not title:
+            continue
+        if norm(pick(row, "titleType", "type") or "") in SKIP_TYPES:
+            skipped_type += 1
+            continue
+        try:
+            year = int(str(pick(row, "year", "releaseYear"))[:4])
+        except (TypeError, ValueError):
+            skipped_year += 1
+            continue
+        title_id = pick(row, "titleId", "tconst")
+        key = title_id or f"{norm(title)}-{year}"
+        credits[key] = {"imdb_id": title_id, "title": str(title).strip(), "year": year}
+    return list(credits.values()), skipped_type, skipped_year
 
-    # Sort by year descending
-    merged.sort(key=lambda x: int(x["year"]) if str(x["year"]).isdigit() else 0, reverse=True)
-    return merged
+
+def find_match(credit, films):
+    """Find the entry in films.json that is the same film as this IMDb credit."""
+    if credit["imdb_id"]:
+        for film in films:
+            if film.get("imdb_id") == credit["imdb_id"]:
+                return film
+    wanted = norm(credit["title"])
+    for film in films:
+        if norm(film["title"]) == wanted:
+            return film
+    # IMDb sometimes has a longer title ("Paleri Manikyam: Oru ...").
+    for film in films:
+        have = norm(film["title"])
+        if (
+            int(film["year"]) == credit["year"]
+            and min(len(have), len(wanted)) >= 6
+            and (have.startswith(wanted) or wanted.startswith(have))
+        ):
+            return film
+    return None
+
+
+def merge(existing, credits):
+    films = [dict(f) for f in existing]
+    new = []
+    for credit in credits:
+        film = find_match(credit, films)
+        if film:
+            if credit["imdb_id"] and not film.get("imdb_id"):
+                film["imdb_id"] = credit["imdb_id"]
+            continue
+        entry = {"year": credit["year"], "title": credit["title"],
+                 "lang": "", "dir": "—", "music": "—"}
+        if credit["imdb_id"]:
+            entry["imdb_id"] = credit["imdb_id"]
+        films.append(entry)
+        new.append(entry)
+    new_ids = {id(e) for e in new}
+    # newest year first; brand-new films go to the top of their year
+    films.sort(key=lambda f: (-int(f["year"]), 0 if id(f) in new_ids else 1))
+    return films, new
+
+
+def write_new_films_note(new):
+    lines = ["IMDb has new credits for Sanjith Punnose. They are already on the "
+             "website, but language, director and music director are blank:", ""]
+    for film in new:
+        url = (f" - https://www.imdb.com/title/{film['imdb_id']}/"
+               if film.get("imdb_id") else "")
+        lines.append(f"- {film['title']} ({film['year']}){url}")
+    lines += ["", "To complete them, open films.json in the repository, find the "
+              "film and fill in `lang`, `dir` and `music`, then commit."]
+    with open(NEW_FILMS_FILE, "w", encoding="utf-8") as fh:
+        fh.write("\n".join(lines) + "\n")
 
 
 def main():
-    print(f"Starting IMDb sync at {datetime.now().isoformat()}")
+    token = os.environ.get("APIFY_TOKEN", "").strip()
+    if not token:
+        sys.exit("APIFY_TOKEN is not set. Add it in GitHub: Settings > Secrets "
+                 "and variables > Actions > New repository secret.")
 
-    # Load existing data
-    existing_films = []
-    if os.path.exists(OUTPUT_FILE):
-        with open(OUTPUT_FILE) as f:
-            existing_films = json.load(f).get("films", [])
-        print(f"Loaded {len(existing_films)} existing films")
+    if os.path.exists(NEW_FILMS_FILE):
+        os.remove(NEW_FILMS_FILE)
 
-    # Fetch new data from IMDb
-    new_films = fetch_imdb_credits()
+    with open(FILMS_FILE, encoding="utf-8") as fh:
+        data = json.load(fh)
+    existing = data["films"]
 
-    if new_films:
-        merged = merge_with_existing(new_films, existing_films)
+    rows = fetch_rows(token)
+    print(f"Apify returned {len(rows)} rows")
+    sample = next((r for r in rows if str(r.get("recordType", "")).lower() == "filmography"), None)
+    print("Sample filmography row:", json.dumps(sample, ensure_ascii=False)[:600])
+
+    credits, skipped_type, skipped_year = parse_credits(rows)
+    print(f"{len(credits)} feature credits found "
+          f"({skipped_type} skipped as TV/short/other, {skipped_year} skipped without a year)")
+
+    # Sanity check: IMDb should list at least most of what we already have.
+    if len(credits) < max(10, int(len(existing) * 0.6)):
+        sys.exit(f"Only {len(credits)} credits came back but films.json already has "
+                 f"{len(existing)}. Refusing to update - the scraper output may have "
+                 "changed. films.json was NOT modified.")
+
+    films, new = merge(existing, credits)
+    if films == existing:
+        print("No changes - films.json is already up to date.")
+        return
+
+    data.update({
+        "films": films,
+        "total_films": len(films),
+        "last_updated": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+    })
+    with open(FILMS_FILE, "w", encoding="utf-8") as fh:
+        json.dump(data, fh, indent=2, ensure_ascii=False)
+        fh.write("\n")
+
+    if new:
+        write_new_films_note(new)
+        print(f"Added {len(new)} new film(s):")
+        for film in new:
+            print(f"  + {film['title']} ({film['year']})")
     else:
-        print("No new films fetched, keeping existing data")
-        merged = existing_films
-
-    output = {
-        "name": "Sanjith Punnose",
-        "imdb_id": IMDB_ID,
-        "last_updated": datetime.now().isoformat(),
-        "total_films": len(merged),
-        "films": merged
-    }
-
-    with open(OUTPUT_FILE, "w") as f:
-        json.dump(output, f, indent=2, ensure_ascii=False)
-
-    print(f"✅ Saved {len(merged)} films to {OUTPUT_FILE}")
+        print("Updated films.json (IMDb IDs linked to existing films).")
 
 
 if __name__ == "__main__":
